@@ -35,8 +35,8 @@ extern "C" void app_main(void) {
 		ESP_ERROR_CHECK(MPU_6050::get_acceleration(mpu_handle, &a));
 		ESP_ERROR_CHECK(MPU_6050::get_rotation(mpu_handle, &r));
 	
-		ESP_LOGI(TAG, "Accel: (%d, %d, %d)", a.x, a.y, a.x);
-		ESP_LOGI(TAG, "Rot: (%d, %d, %d)", r.x, r.y, r.z);
+		ESP_LOGI(TAG, "Accel: (%f, %f, %f)", a.x, a.y, a.x);
+		ESP_LOGI(TAG, "Rot: (%f, %f, %f)", r.x, r.y, r.z);
 		vTaskDelay(pdMS_TO_TICKS(250));
 	}
 }

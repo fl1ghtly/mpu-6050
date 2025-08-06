@@ -124,11 +124,11 @@ namespace MPU_6050 {
 	};
 	
 	struct acceleration {
-		int16_t x, y, z;
+		float x, y, z;
 	};
 	
 	struct rotation {
-		int16_t x, y, z;
+		float x, y, z;
 	};
 	
 	static constexpr uint8_t I2C_ADDR_0 = 0x68;

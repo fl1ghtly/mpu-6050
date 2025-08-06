@@ -21,10 +21,9 @@ esp_err_t MPU_6050::device_remove(i2c_master_dev_handle_t dev_handle) {
 }
 
 esp_err_t MPU_6050::init(i2c_master_dev_handle_t dev_handle, device_config dev_cfg) {
-	static constexpr uint8_t accel_config_reg = 0x1C;
 	// Set in ACCEL_CONFIG Register (0x1C) the AFS_SEL value
 	uint8_t a_write_buf[2] = {
-		accel_config_reg, 
+		accel_config, 
 		static_cast<uint8_t>(dev_cfg.afs_sel << 3)
 	};
 	// Write to the ACCEL_CONFIG register
@@ -36,10 +35,9 @@ esp_err_t MPU_6050::init(i2c_master_dev_handle_t dev_handle, device_config dev_c
 	);
 	ESP_RETURN_ON_ERROR(status, TAG, "Failed to set acceleration config");
 
-	static constexpr uint8_t gyro_config_reg = 0x1B;
 	// Set in GYRO_CONFIG Register (0x1B) the FS_SEL value
 	uint8_t g_write_buf[2] = {
-		gyro_config_reg, 
+		gyro_config, 
 		static_cast<uint8_t>(dev_cfg.fs_sel << 3)
 	};
 	// Write to the GYRO_CONFIG register
@@ -59,32 +57,81 @@ esp_err_t MPU_6050::read_reg(i2c_master_dev_handle_t dev_handle, uint8_t reg_add
 }
 
 esp_err_t MPU_6050::get_acceleration(i2c_master_dev_handle_t dev_handle, acceleration* accel) {
-	// ACCEL_XOUT_H reg
-	static constexpr uint8_t read_reg = 0x3B;
 	uint8_t data[6] = {0};
-
 	// Read 6 bytes of acceleration data (2 bytes per axis)
-	auto status = i2c_master_transmit_receive(dev_handle, &read_reg, 1, data, 2, 200);
+	auto status = read_reg(dev_handle, accel_xout_h, data, 6);
 	ESP_RETURN_ON_ERROR(status, TAG, "Failed to read acceleration data");
 	
-	accel->x = (data[0] << 8) | data[1];
-	accel->y = (data[2] << 8) | data[3];
-	accel->z = (data[4] << 8) | data[5];
+	uint8_t accel_cfg;
+	ESP_RETURN_ON_ERROR(read_reg(dev_handle, accel_config, &accel_cfg, 1), TAG, "Failed to read Acceleration config");
+	// Get the AFS_SEL value
+	uint8_t afs_sel = (accel_cfg & 0b00011000) >> 3;
+	
+	// Get the scaling factor for acceleration
+	float scale;
+	switch (afs_sel) {
+		case 3:
+			scale = 2048.f;
+			break;
+		case 2:
+			scale = 4096.f;
+			break;
+		case 1:
+			scale = 8192.f;
+			break;
+		default:
+			scale = 16384.f;
+			break;
+	}
+	
+	// Combine the low and high registers in signed 16-bit int
+	int16_t a_x = static_cast<int16_t>((data[0] << 8) | data[1]);
+	int16_t a_y = static_cast<int16_t>((data[2] << 8) | data[3]);
+	int16_t a_z = static_cast<int16_t>((data[4] << 8) | data[5]);
+
+	accel->x = static_cast<float>(a_x) / scale;
+	accel->y = static_cast<float>(a_y) / scale;
+	accel->z = static_cast<float>(a_z) / scale;
 	
 	return status;
 }
 
 esp_err_t MPU_6050::get_rotation(i2c_master_dev_handle_t dev_handle, rotation* rot) {
-	// GYRO_XOUT_H reg
-	static constexpr uint8_t read_reg = 0x43;
 	uint8_t data[6] = {0};
 	// Read 6 bytes of acceleration data (2 bytes per axis)
-	auto status = i2c_master_transmit_receive(dev_handle, &read_reg, 1, data, 6, 200);
+	auto status = read_reg(dev_handle, gyro_xout_h, data, 6);
 	ESP_RETURN_ON_ERROR(status, TAG, "Failed to read gyroscope data");
 
-	rot->x = (data[0] << 8) | data[1];
-	rot->y = (data[2] << 8) | data[3];
-	rot->z = (data[4] << 8) | data[5];
+	uint8_t gyro_cfg;
+	ESP_RETURN_ON_ERROR(read_reg(dev_handle, gyro_config, &gyro_cfg, 1), TAG, "Failed to read gyro config");
+	// Get the AFS_SEL value
+	uint8_t fs_sel = (gyro_cfg & 0b00011000) >> 3;
+
+	// Get the scaling factor for rotation
+	float scale;
+	switch (fs_sel) {
+		case 3:
+			scale = 16.4f;
+			break;
+		case 2:
+			scale = 32.8f;
+			break;
+		case 1:
+			scale = 65.5f;
+			break;
+		default:
+			scale = 131.f;
+			break;
+	}
+
+	// Combine the low and high registers in signed 16-bit int
+	int16_t g_x = static_cast<int16_t>((data[0] << 8) | data[1]);
+	int16_t g_y = static_cast<int16_t>((data[2] << 8) | data[3]);
+	int16_t g_z = static_cast<int16_t>((data[4] << 8) | data[5]);
+
+	rot->x = static_cast<float>(g_x) / scale;
+	rot->y = static_cast<float>(g_y) / scale;
+	rot->z = static_cast<float>(g_z) / scale;
 	
 	return status;
 }
