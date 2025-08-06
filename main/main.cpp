@@ -19,19 +19,19 @@ extern "C" void app_main(void) {
 	i2c_master_bus_handle_t bus_handle;
 	ESP_ERROR_CHECK(i2c_new_master_bus(&i2c_mst_config, &bus_handle));
 
-	auto mpu_handle = mpu6050_device_create(bus_handle, MPU6050_I2C_ADDR_0, 400 * 1000);
+	auto mpu_handle = MPU_6050::device_create(bus_handle, MPU_6050::I2C_ADDR_0, 400 * 1000);
 
-	mpu6050_device_config mpu_cfg = {
-		.afs_sel = AFS_SEL_2G,
-		.fs_sel = FS_SEL_250,
+	MPU_6050::device_config mpu_cfg = {
+		.afs_sel = MPU_6050::AFS_SEL_2G,
+		.fs_sel = MPU_6050::FS_SEL_250,
 	};
-	ESP_ERROR_CHECK(mpu6050_init(mpu_handle, mpu_cfg));
+	ESP_ERROR_CHECK(MPU_6050::init(mpu_handle, mpu_cfg));
 	
-	acceleration a;
-	rotation r;
+	MPU_6050::acceleration a;
+	MPU_6050::rotation r;
 	uint8_t who;
 	while (true) {
-		ESP_ERROR_CHECK(mpu6050_get_acceleration(mpu_handle, &a));
+		ESP_ERROR_CHECK(MPU_6050::get_acceleration(mpu_handle, &a));
 		// ESP_ERROR_CHECK(mpu6050_get_rotation(mpu_handle, &r));
 	
 		// ESP_LOGI(TAG, "Accel: (%d, %d, %d)", a.x, a.y, a.x);
