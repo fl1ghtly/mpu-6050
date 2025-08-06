@@ -26,16 +26,17 @@ extern "C" void app_main(void) {
 		.fs_sel = MPU_6050::FS_SEL_250,
 	};
 	ESP_ERROR_CHECK(MPU_6050::init(mpu_handle, mpu_cfg));
-	
+	ESP_ERROR_CHECK(MPU_6050::wake(mpu_handle));
+
 	MPU_6050::acceleration a;
 	MPU_6050::rotation r;
-	uint8_t who;
+	
 	while (true) {
 		ESP_ERROR_CHECK(MPU_6050::get_acceleration(mpu_handle, &a));
-		// ESP_ERROR_CHECK(mpu6050_get_rotation(mpu_handle, &r));
+		ESP_ERROR_CHECK(MPU_6050::get_rotation(mpu_handle, &r));
 	
-		// ESP_LOGI(TAG, "Accel: (%d, %d, %d)", a.x, a.y, a.x);
-		// ESP_LOGI(TAG, "Rot: (%d, %d, %d)", r.x, r.y, r.z);
+		ESP_LOGI(TAG, "Accel: (%d, %d, %d)", a.x, a.y, a.x);
+		ESP_LOGI(TAG, "Rot: (%d, %d, %d)", r.x, r.y, r.z);
 		vTaskDelay(pdMS_TO_TICKS(250));
 	}
 }

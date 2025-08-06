@@ -105,7 +105,7 @@ namespace MPU_6050 {
 	};
 	
 	union register_field {
-		struct bits {
+		struct bit {
 			uint8_t b0 : 1;
 			uint8_t b1 : 1;
 			uint8_t b2 : 1;
@@ -114,7 +114,7 @@ namespace MPU_6050 {
 			uint8_t b5 : 1;
 			uint8_t b6 : 1;
 			uint8_t b7 : 1;
-		};
+		} bits;
 		uint8_t byte;
 	};
 	
