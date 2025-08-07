@@ -29,14 +29,14 @@ extern "C" void app_main(void) {
 	ESP_ERROR_CHECK(MPU_6050::wake(mpu_handle));
 
 	MPU_6050::acceleration a;
-	MPU_6050::rotation r;
+	MPU_6050::gyroscope g;
 	
 	while (true) {
 		ESP_ERROR_CHECK(MPU_6050::get_acceleration(mpu_handle, &a));
-		ESP_ERROR_CHECK(MPU_6050::get_rotation(mpu_handle, &r));
+		ESP_ERROR_CHECK(MPU_6050::get_rotation(mpu_handle, &g));
 	
 		ESP_LOGI(TAG, "Accel: (%f, %f, %f)", a.x, a.y, a.x);
-		ESP_LOGI(TAG, "Rot: (%f, %f, %f)", r.x, r.y, r.z);
+		ESP_LOGI(TAG, "Rot: (%f, %f, %f)", g.x, g.y, g.z);
 		vTaskDelay(pdMS_TO_TICKS(250));
 	}
 }

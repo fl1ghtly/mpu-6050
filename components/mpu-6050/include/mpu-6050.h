@@ -127,7 +127,7 @@ namespace MPU_6050 {
 		float x, y, z;
 	};
 	
-	struct rotation {
+	struct gyroscope {
 		float x, y, z;
 	};
 	
@@ -139,7 +139,7 @@ namespace MPU_6050 {
 	esp_err_t init(i2c_master_dev_handle_t dev_handle, device_config dev_cfg);
 	esp_err_t read_reg(i2c_master_dev_handle_t dev_handle, uint8_t reg_addr, uint8_t* data, size_t len);
 	esp_err_t get_acceleration(i2c_master_dev_handle_t dev_handle, acceleration* accel);
-	esp_err_t get_rotation(i2c_master_dev_handle_t dev_handle, rotation* rot);
+	esp_err_t get_rotation(i2c_master_dev_handle_t dev_handle, gyroscope* gyro);
 	esp_err_t get_who_am_i(i2c_master_dev_handle_t dev_handle, uint8_t* data);
 	esp_err_t set_fifo(i2c_master_dev_handle_t dev_handle, register_field flags);
 	esp_err_t get_fifo_count(i2c_master_dev_handle_t dev_handle, uint8_t* count);

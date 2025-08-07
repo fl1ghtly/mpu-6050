@@ -96,7 +96,7 @@ esp_err_t MPU_6050::get_acceleration(i2c_master_dev_handle_t dev_handle, acceler
 	return status;
 }
 
-esp_err_t MPU_6050::get_rotation(i2c_master_dev_handle_t dev_handle, rotation* rot) {
+esp_err_t MPU_6050::get_rotation(i2c_master_dev_handle_t dev_handle, gyroscope* gyro) {
 	uint8_t data[6] = {0};
 	// Read 6 bytes of acceleration data (2 bytes per axis)
 	auto status = read_reg(dev_handle, gyro_xout_h, data, 6);
@@ -129,9 +129,9 @@ esp_err_t MPU_6050::get_rotation(i2c_master_dev_handle_t dev_handle, rotation* r
 	int16_t g_y = static_cast<int16_t>((data[2] << 8) | data[3]);
 	int16_t g_z = static_cast<int16_t>((data[4] << 8) | data[5]);
 
-	rot->x = static_cast<float>(g_x) / scale;
-	rot->y = static_cast<float>(g_y) / scale;
-	rot->z = static_cast<float>(g_z) / scale;
+	gyro->x = static_cast<float>(g_x) / scale;
+	gyro->y = static_cast<float>(g_y) / scale;
+	gyro->z = static_cast<float>(g_z) / scale;
 	
 	return status;
 }
