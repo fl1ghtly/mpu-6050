@@ -136,6 +136,38 @@ esp_err_t MPU_6050::get_rotation(i2c_master_dev_handle_t dev_handle, gyroscope* 
 	return status;
 }
 
+esp_err_t MPU_6050::get_acceleration_raw(i2c_master_dev_handle_t dev_handle, acceleration_raw* accel) {
+	uint8_t data[6] = {0};
+	// Read 6 bytes of acceleration data (2 bytes per axis)
+	auto status = read_reg(dev_handle, accel_xout_h, data, 6);
+	ESP_RETURN_ON_ERROR(status, TAG, "Failed to read acceleration data");
+	
+	// Combine the low and high registers in signed 16-bit int
+	int16_t a_x = static_cast<int16_t>((data[0] << 8) | data[1]);
+	int16_t a_y = static_cast<int16_t>((data[2] << 8) | data[3]);
+	int16_t a_z = static_cast<int16_t>((data[4] << 8) | data[5]);
+
+	*accel = {a_x, a_y, a_z};
+
+	return status;
+}
+
+esp_err_t MPU_6050::get_rotation_raw(i2c_master_dev_handle_t dev_handle, gyroscope_raw* gyro) {
+	uint8_t data[6] = {0};
+	// Read 6 bytes of acceleration data (2 bytes per axis)
+	auto status = read_reg(dev_handle, gyro_xout_h, data, 6);
+	ESP_RETURN_ON_ERROR(status, TAG, "Failed to read gyroscope data");
+
+	// Combine the low and high registers in signed 16-bit int
+	int16_t g_x = static_cast<int16_t>((data[0] << 8) | data[1]);
+	int16_t g_y = static_cast<int16_t>((data[2] << 8) | data[3]);
+	int16_t g_z = static_cast<int16_t>((data[4] << 8) | data[5]);
+
+	*gyro = {g_x, g_y, g_z};
+	
+	return status;
+}
+
 esp_err_t MPU_6050::get_temperature(i2c_master_dev_handle_t dev_handle, float* temp) {
 	uint8_t data[2] = {0};
 	auto status = read_reg(dev_handle, temp_out_h, data, 2);
@@ -181,4 +213,8 @@ esp_err_t MPU_6050::set_sample_rate(i2c_master_dev_handle_t dev_handle, uint8_t 
 
 esp_err_t MPU_6050::wake(i2c_master_dev_handle_t dev_handle) {
 	return write_reg(dev_handle, pwr_mgmt_1, 0);
+}
+
+void MPU_6050::complimentary_filter(const acceleration accel, const gyroscope gyro) {
+
 }

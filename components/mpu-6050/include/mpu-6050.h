@@ -130,6 +130,14 @@ namespace MPU_6050 {
 	struct gyroscope {
 		float x, y, z;
 	};
+
+	struct acceleration_raw {
+		int16_t x, y, z;
+	};
+	
+	struct gyroscope_raw {
+		int16_t x, y, z;
+	};
 	
 	static constexpr uint8_t I2C_ADDR_0 = 0x68;
 	static constexpr uint8_t I2C_ADDR_1 = 0x69;
@@ -140,6 +148,8 @@ namespace MPU_6050 {
 	esp_err_t read_reg(i2c_master_dev_handle_t dev_handle, uint8_t reg_addr, uint8_t* data, size_t len);
 	esp_err_t get_acceleration(i2c_master_dev_handle_t dev_handle, acceleration* accel);
 	esp_err_t get_rotation(i2c_master_dev_handle_t dev_handle, gyroscope* gyro);
+	esp_err_t get_acceleration_raw(i2c_master_dev_handle_t dev_handle, acceleration_raw* accel);
+	esp_err_t get_rotation_raw(i2c_master_dev_handle_t dev_handle, gyroscope_raw* gyro);
 	esp_err_t get_temperature(i2c_master_dev_handle_t dev_handle, float* temp);
 	esp_err_t get_who_am_i(i2c_master_dev_handle_t dev_handle, uint8_t* data);
 	esp_err_t get_fifo_count(i2c_master_dev_handle_t dev_handle, uint8_t* count);
@@ -147,4 +157,5 @@ namespace MPU_6050 {
 	esp_err_t set_fifo_en(i2c_master_dev_handle_t dev_handle, uint8_t flags);
 	esp_err_t set_sample_rate(i2c_master_dev_handle_t dev_handle, uint8_t smplrt_div);
 	esp_err_t wake(i2c_master_dev_handle_t dev_handle);
+	void complimentary_filter(const acceleration accel, const gyroscope gyro);
 }
