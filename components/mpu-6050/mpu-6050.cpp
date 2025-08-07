@@ -136,6 +136,20 @@ esp_err_t MPU_6050::get_rotation(i2c_master_dev_handle_t dev_handle, gyroscope* 
 	return status;
 }
 
+esp_err_t MPU_6050::get_temperature(i2c_master_dev_handle_t dev_handle, float* temp) {
+	uint8_t data[2] = {0};
+	auto status = read_reg(dev_handle, temp_out_h, data, 2);
+	ESP_RETURN_ON_ERROR(status, TAG, "Failed to read temperature register");
+
+	// Combine low and high registers
+	int16_t temp_out = static_cast<int16_t>((data[0] << 8) | data[1]);
+
+	// Conversion to temperature in degrees C
+	*temp = static_cast<float>(temp_out / 340.f + 36.53);
+
+	return status;
+}
+
 esp_err_t MPU_6050::get_who_am_i(i2c_master_dev_handle_t dev_handle, uint8_t* data) {
 	return read_reg(dev_handle, who_am_i, data, 1);
 }
