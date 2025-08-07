@@ -142,7 +142,9 @@ namespace MPU_6050 {
 	esp_err_t get_rotation(i2c_master_dev_handle_t dev_handle, gyroscope* gyro);
 	esp_err_t get_temperature(i2c_master_dev_handle_t dev_handle, float* temp);
 	esp_err_t get_who_am_i(i2c_master_dev_handle_t dev_handle, uint8_t* data);
-	esp_err_t set_fifo(i2c_master_dev_handle_t dev_handle, register_field flags);
 	esp_err_t get_fifo_count(i2c_master_dev_handle_t dev_handle, uint8_t* count);
+	esp_err_t write_reg(i2c_master_dev_handle_t dev_handle, uint8_t reg_addr, uint8_t byte);
+	esp_err_t set_fifo_en(i2c_master_dev_handle_t dev_handle, uint8_t flags);
+	esp_err_t set_sample_rate(i2c_master_dev_handle_t dev_handle, uint8_t smplrt_div);
 	esp_err_t wake(i2c_master_dev_handle_t dev_handle);
 }

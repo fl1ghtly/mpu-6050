@@ -154,25 +154,31 @@ esp_err_t MPU_6050::get_who_am_i(i2c_master_dev_handle_t dev_handle, uint8_t* da
 	return read_reg(dev_handle, who_am_i, data, 1);
 }
 
-esp_err_t MPU_6050::set_fifo(i2c_master_dev_handle_t dev_handle, register_field flags) {
-	static constexpr uint8_t fifo_en_reg = 0x23;
-	uint8_t write_buf[2] = {fifo_en_reg, flags.byte};
-	return i2c_master_transmit(dev_handle, write_buf, sizeof(write_buf), 200);
-}
-
 esp_err_t MPU_6050::get_fifo_count(i2c_master_dev_handle_t dev_handle, uint8_t* count) {
 	static constexpr uint8_t fifo_count_reg = 0x72;
 	uint8_t data[2] = {0};
-
+	
 	auto status = i2c_master_transmit_receive(dev_handle, &fifo_count_reg, 1, data, 2, 200);
 	ESP_RETURN_ON_ERROR(status, TAG, "Failed to read FIFO Count register");
-
+	
 	*count = (data[0] << 8) | data[1];
-
+	
 	return status;
 }
 
-esp_err_t MPU_6050::wake(i2c_master_dev_handle_t dev_handle) {
-	uint8_t write_buf[2] = {0x6B, 0};
+esp_err_t MPU_6050::write_reg(i2c_master_dev_handle_t dev_handle, uint8_t reg_addr, uint8_t byte) {
+	uint8_t write_buf[2] = {reg_addr, byte};
 	return i2c_master_transmit(dev_handle, write_buf, sizeof(write_buf), 200);
+}
+
+esp_err_t MPU_6050::set_fifo_en(i2c_master_dev_handle_t dev_handle, uint8_t flags) {
+	return write_reg(dev_handle, fifo_en, flags);
+}
+
+esp_err_t MPU_6050::set_sample_rate(i2c_master_dev_handle_t dev_handle, uint8_t smplrt_div) {
+	return write_reg(dev_handle, smprt_div, smplrt_div);
+}
+
+esp_err_t MPU_6050::wake(i2c_master_dev_handle_t dev_handle) {
+	return write_reg(dev_handle, pwr_mgmt_1, 0);
 }
