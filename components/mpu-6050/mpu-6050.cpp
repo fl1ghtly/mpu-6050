@@ -164,7 +164,7 @@ esp_err_t MPU_6050::get_rotation_raw(i2c_master_dev_handle_t dev_handle, gyrosco
 	int16_t g_z = static_cast<int16_t>((data[4] << 8) | data[5]);
 
 	*gyro = {g_x, g_y, g_z};
-	
+
 	return status;
 }
 
@@ -215,6 +215,31 @@ esp_err_t MPU_6050::wake(i2c_master_dev_handle_t dev_handle) {
 	return write_reg(dev_handle, pwr_mgmt_1, 0);
 }
 
-void MPU_6050::complimentary_filter(const acceleration accel, const gyroscope gyro) {
+MPU_6050::complimentary_angle MPU_6050::complimentary_filter(const acceleration accel, const gyroscope gyro, const complimentary_angle angle, float timestep) {
+	// Calculate angle based on acceleration
+	const float accel_angle[3] = {
+		atan2f(accel.y, accel.z),
+		atan2f(-accel.x, sqrtf(accel.y * accel.y + accel.z * accel.z)),
+		0.f
+	};
 
+	static constexpr float deg2rad = std::numbers::pi_v<float> / 180.f;
+	
+	// Integrate to find the new gyro angle using angular velocity
+	const float gyro_angle[3] = {
+		angle.x + gyro.x * deg2rad * timestep,
+		angle.y + gyro.y * deg2rad * timestep,
+		angle.z + gyro.z * deg2rad * timestep
+	};
+
+	static constexpr float weight = 0.01f;
+
+	// Calculate new angle using weighted sums of the gyro and accel angles
+	const complimentary_angle new_angle = {
+		weight * gyro_angle[0] + (1.f - weight) * accel_angle[0], 	
+		weight * gyro_angle[1] + (1.f - weight) * accel_angle[1], 	
+		weight * gyro_angle[2] + (1.f - weight) * accel_angle[2], 	
+	};
+
+	return new_angle;
 }

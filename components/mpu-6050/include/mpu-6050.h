@@ -3,6 +3,8 @@
 #include <esp_err.h>
 #include <esp_check.h>
 #include <esp_log.h>
+#include <math.h>
+#include <numbers>
 
 namespace MPU_6050 {
 	enum register_addr : const uint8_t {
@@ -124,11 +126,21 @@ namespace MPU_6050 {
 	};
 	
 	struct acceleration {
-		float x, y, z;
+		float x = 0.f; 
+		float y = 0.f; 
+		float z = 0.f;
 	};
 	
 	struct gyroscope {
-		float x, y, z;
+		float x = 0.f; 
+		float y = 0.f; 
+		float z = 0.f;
+	};
+
+	struct complimentary_angle {
+		float x = 0.f; 
+		float y = 0.f; 
+		float z = 0.f;
 	};
 
 	struct acceleration_raw {
@@ -157,5 +169,5 @@ namespace MPU_6050 {
 	esp_err_t set_fifo_en(i2c_master_dev_handle_t dev_handle, uint8_t flags);
 	esp_err_t set_sample_rate(i2c_master_dev_handle_t dev_handle, uint8_t smplrt_div);
 	esp_err_t wake(i2c_master_dev_handle_t dev_handle);
-	void complimentary_filter(const acceleration accel, const gyroscope gyro);
+	complimentary_angle complimentary_filter(const acceleration accel, const gyroscope gyro, const complimentary_angle angle, float timestep);
 }
